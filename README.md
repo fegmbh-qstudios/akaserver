@@ -1,123 +1,173 @@
 # Redirect / Link Shortener Server
 
-This server is designed to redirect users via clean, custom URLs. It utilizes configurable shortcuts (`config.php`) to dynamically generate beautiful, Apple-inspired redirect pages using PHP, CSS, and JavaScript.
+This server allows you to redirect users through clean, custom URLs. It uses configurable shortcuts (`config.php`) to dynamically generate beautiful, Apple-inspired redirect pages powered by PHP, CSS, and JavaScript.
 
 ## Requirements
-* PHP 8.x
-* Apache Web Server (with `mod_rewrite` enabled) or Nginx
+
+- PHP 8.x
+- Apache Web Server with `mod_rewrite` enabled, or Nginx with an equivalent rewrite configuration.
 
 ---
 
 ## Configuration
 
-The core of the redirect server is the `config.php` file. This file contains global variables and an associative array that defines the shortcut slugs, target URLs, display text, and countdown timers.
+The core of the redirect server is the `config.php` file. It contains global settings and an associative array defining the available shortcuts, target URLs, display text, and countdown timers.
 
 ### `config.php`
+
 ```php
 <?php
-#include-only safety
+
+// Prevent direct access to this configuration file.
 if (!defined("AKASERVER")) {
-    die("no web entry");
+    die("No direct access allowed.");
 }
-# enables the custom web endpoint. If you want to use it dynamicly, you can 
-# choose that. However, you make your redirect server usable for everyone. 
-# So, anyone who knows about you and your server can use it. 
-# USAGE: /custom?link=https://google.com&text=Google&continuetimer=3
+
+// Enable the custom redirect endpoint.
+// If enabled, anyone can use your server to redirect to arbitrary URLs.
+//
+// Usage:
+// /custom?link=https://google.com&text=Google&continuetimer=3
+
 $enableCustom = true;
-# defines the endpoint. if your website is available at www.mysite.com/aka, # your webentry is (domain)/(entry), 
-# Sample: https://aka.mysite.com/g or https://mysite.com/aka/ddg
+
+// Define your shortcuts.
+//
+// Example:
+// If your website is available at www.mysite.com/aka,
+// the endpoint would be:
+// https://www.mysite.com/aka/ddg
+
 $akas = [
-    #endpoint /g
+    // /g -> https://google.com
     "g" => [
         "link" => "https://google.com",
         "text" => "Google",
         "continuetimer" => 3
     ],
-    #endpoint /ddg
+
+    // /ddg -> https://duckduckgo.com
     "ddg" => [
         "link" => "https://duckduckgo.com",
-        "text" => "Duck Duck Go",
+        "text" => "DuckDuckGo",
         "continuetimer" => 5
     ]
 ];
 ```
+
+**Security note:** Enabling `$enableCustom` allows visitors to specify their own redirect destinations. This effectively turns your server into a public URL redirect service. Make sure you understand the security implications before enabling this feature.
+
+---
+
 ## Setup
-First, you need the files in this repository. Download them and paste them into your web folder. you can remove the .md, you don't need it, if you haven't already done that. Please make sure that .htaccess-files are enabled by your webserver. In these files is marked, that every file that in this directory is requested, is redirected to the index.php, which finds out what you looked for, and searches for a endpoint with that name. theorethicly, every file except for the index.php is secure, fun fact. No warranty to work! ;) Anyways, you can try it out. If it works, congratulations! it works! If not, please try to fix this problem for yourself or create an issue on github. 
+
+First, download the files from this repository and place them in your web server's document root or a dedicated subdirectory.
+
+You can remove the `.md` files if you don't need the documentation on your server.
+
+Make sure that your web server allows `.htaccess` files and that Apache's `mod_rewrite` module is enabled.
+
+The `.htaccess` configuration ensures that incoming requests are forwarded to `index.php`, where the requested endpoint is identified and matched against the configured shortcuts.
+
+This allows you to use clean URLs without having to create a separate file for every redirect.
+
+Theoretically, all files except `index.php` can be protected against direct web access, provided that your server configuration is set up correctly.
+
+**No warranty is provided.** This project is provided as-is. If something doesn't work, feel free to troubleshoot it yourself or open an issue on GitHub.
+
+---
+
 ## Maintenance
-### Customizing the Display Page (index.php)
 
-If you want to change the visual appearance, styling, or the core redirect behavior, you need to edit the `renderTemplate()` function inside `index.php`. 
+### Customizing the Display Page (`index.php`)
 
-The presentation layer is built directly into this file and uses the following variables passed from the router:
-* `$link`: The destination URL.
-* `$text`: The bold string describing the destination.
-* `$timer`: The countdown duration in seconds.
+If you want to customize the appearance, styling, or redirect behavior, edit the `renderTemplate()` function inside `index.php`.
 
-Here is a guide to the key components you can modify:
+The presentation layer is implemented directly in this function.
 
-#### 1. Design & Color Themes (CSS Variables)
-The page supports automatic dark/light mode detection based on the user's `localStorage` or default settings. You can change the color palette by modifying the CSS variables inside the `<style>` block:
+The following variables are passed to the template:
 
-* **Dark Mode (Default):** Modify the values under `:root`.
-* **Light Mode:** Modify the values under `body.light-mode`.
+- `$link`: The destination URL.
+- `$text`: The text displayed to describe the destination.
+- `$timer`: The countdown duration in seconds.
 
-```css
---bg-color: #1c1c1e;        /* Page background */
---container-bg: #2c2c2e;    /* The redirect box background */
---text-color: #ffffff;      /* Main text color */
---accent-color: #0071e3;    /* Countdown circle & button color */
---border-color: rgba(255, 255, 255, 0.1);
-```
-### Customizing the Display Page (index.php)
+The following sections explain the most important customization options.
 
-If you want to change the visual appearance, styling, or the core redirect behavior, you need to edit the `renderTemplate()` function inside `index.php`. 
+#### 1. Design & Color Themes
 
-The presentation layer is built directly into this file and uses the following variables passed from the router:
-* `$link`: The destination URL.
-* `$text`: The bold string describing the destination.
-* `$timer`: The countdown duration in seconds.
+The page supports automatic dark and light mode detection based on the user's saved preferences or system settings.
 
-Here is a guide to the key components you can modify:
+You can customize the color palette by modifying the CSS variables inside the `<style>` block.
 
-#### 1. Design & Color Themes (CSS Variables)
-The page supports automatic dark/light mode detection based on the user's `localStorage` or default settings. You can change the color palette by modifying the CSS variables inside the `<style>` block:
+**Dark Mode (Default):** Modify the values under `:root`.
 
-* **Dark Mode (Default):** Modify the values under `:root`.
-* **Light Mode:** Modify the values under `body.light-mode`.
+**Light Mode:** Modify the values under `body.light-mode`.
 
 ```css
 :root {
-    --bg-color: #1c1c1e;        /* Page background (Dark) */
-    --container-bg: #2c2c2e;    /* Inside the redirect box (Dark) */
-    --text-color: #ffffff;      /* Typography color (Dark) */
-    --accent-color: #0071e3;    /* Spinner element & button background */
+    --bg-color: #1c1c1e;
+    --container-bg: #2c2c2e;
+    --text-color: #ffffff;
+    --accent-color: #0071e3;
     --border-color: rgba(255, 255, 255, 0.1);
 }
 
 body.light-mode {
-    --bg-color: #f5f5f7;        /* Page background (Light) */
-    --container-bg: #ffffff;    /* Inside the redirect box (Light) */
-    --text-color: #1d1d1f;      /* Typography color (Light) */
-    --accent-color: #0071e3;    
+    --bg-color: #f5f5f7;
+    --container-bg: #ffffff;
+    --text-color: #1d1d1f;
+    --accent-color: #0071e3;
     --border-color: rgba(0, 0, 0, 0.1);
 }
 ```
+
 #### 2. Fonts
 
-The interface uses a system font stack modeled after Apple’s design guidelines: <pre>-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif</pre>. To use a custom web font (like Google Fonts), inject the <link> tag inside the <head> section and update the font-family property in the body selector.
+The interface uses a system font stack inspired by Apple's design guidelines:
+
+```css
+font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+```
+
+To use a custom web font, such as one from Google Fonts, add the corresponding `<link>` element inside the `<head>` section and update the `font-family` property in your CSS.
+
 #### 3. Countdown Animation & Circle Size
 
-The circular countdown is driven by an SVG path and an animated CSS stroke property:
+The circular countdown indicator is implemented using SVG and CSS animations.
 
-* Duration: The CSS keyframe animation (@keyframes countdown) scales dynamically based on the PHP \$timer variable (animation: countdown <?php echo $timer; ?>s linear forwards;).
+**Duration:**
 
-* Sizing: If you want to change the size of the loading circle, you must alter the r (radius), cx, and cy attributes of the <circle> tag inside the HTML, as well as the stroke-dasharray and stroke-dashoffset values in the CSS.
+The animation duration is dynamically determined by the PHP `$timer` variable:
+
+```css
+animation: countdown <?php echo $timer; ?>s linear forwards;
+```
+
+**Sizing:**
+
+To change the size of the countdown circle, adjust the following SVG attributes:
+
+- `r`: Circle radius.
+- `cx`: Horizontal center position.
+- `cy`: Vertical center position.
+
+You must also adjust the corresponding `stroke-dasharray` and `stroke-dashoffset` CSS properties to match the new circumference.
 
 #### 4. Fallback Redirect (HTML Meta Refresh)
 
-To handle clients that have JavaScript disabled, an HTML meta-refresh tag is included:
-```HTML
+An HTML meta-refresh tag is included to support visitors who have JavaScript disabled.
 
-<meta http-equiv="refresh" content="<?php echo $timer; ?>; URL=<?php echo $link; ?>">
+```html
+<meta http-equiv="refresh" content="<?php echo $timer; ?>; URL=<?php echo htmlspecialchars($link, ENT_QUOTES, 'UTF-8'); ?>">
 ```
-This ensures the redirection executes safely even if the custom browser scripts fail to run.
+
+This provides an alternative redirect mechanism if JavaScript is unavailable.
+
+**Note:** Make sure that `$timer` is validated and `$link` is restricted to permitted URL schemes before using them in the generated HTML.
