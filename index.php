@@ -176,7 +176,7 @@ function renderTemplate($link, $text, $timer) {
             <div class="countdown-number" id="countdown"><?php echo $timer; ?></div>
         </div>
         <h2>Einen Moment bitte...</h2>
-        <p>Du wirst in Kürze zu <strong><?php echo $text; ?></strong> weitergeleitet.</p>
+        <p>Du wirst in Kürze zu <br><strong><?php echo $text; ?></strong><br> weitergeleitet.</p>
         
         <a href="<?php echo $link; ?>" class="btn-manual">Sofort beitreten</a>
     </div>
