@@ -1,4 +1,4 @@
-# Redirect / AKA Server
+# Redirect / Link Shortener Server
 
 This server is designed to redirect users via clean, custom URLs. It utilizes configurable shortcuts (`config.php`) to dynamically generate beautiful, Apple-inspired redirect pages using PHP, CSS, and JavaScript.
 
